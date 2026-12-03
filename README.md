@@ -232,7 +232,9 @@ For the full write-up, why this was built, the approach, the dataset, the data q
 
 ## <img src="assets/icons/scale.svg" width="24" height="24" align="middle">&nbsp; License
 
-MIT. See [LICENSE](LICENSE).
+This repo's own code: MIT. See [LICENSE](LICENSE).
+
+The underlying [Stack Overflow Developer Survey](https://github.com/StackExchange/Survey) data is separately licensed by Stack Exchange under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), with individual cell contents under the Database Contents License (DbCL) 1.0 — not this repo's MIT license. This project reads and aggregates that data (dashboards, marts, summary tables) but does not redistribute the raw survey extract itself.
 
 ## <img src="assets/icons/user.svg" width="24" height="24" align="middle">&nbsp; Author
 
