@@ -581,6 +581,14 @@ work against `RISKS.md`. Every claimed number checked out. It also found:
 6. **Duplicate texts across guard train and val** (5) and one test line
    matching a training line apart from case. Fixed and retrained, above.
 
-**Not done in this phase:** a live Gemini eval run (needs an API key; the
-harness is in `oncall_agent/evals/`), and the live Postgres backend has
-not been run against the Compose stack.
+**Live eval, partial:** the first live run (Gemini `gemini-flash-latest`,
+free tier, no guard) got the first 6 of 28 cases right, root cause and
+action, then hit the free tier's per-minute quota at case 7
+(`oncall_agent/evals/results/gemini_none_partial_2026-12-21.txt`). The
+harness was pacing at 4 s between cases with 2 model calls per case, too
+fast for that quota. It now waits 13 s, retries a rate-limited case, and can
+resume. Six cases is not an accuracy figure, so none is claimed until the
+full run finishes.
+
+**Not done in this phase:** the full live eval, and the live Postgres
+backend has not been run against the Compose stack.

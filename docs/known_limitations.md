@@ -85,3 +85,15 @@ selected one threat answer. That is an artifact, not a share of opinion. The
 results page therefore does not chart `pct_see_ai_as_threat`. Showing a real
 rate needs a mart change that removes `ai_threat` from the grain. The mart
 itself is unchanged.
+
+## The on-call agent's live accuracy is not measured yet
+
+The Phase G agent's safety properties are proven by tests that need no
+model (`oncall_agent/tests/`). Its accuracy with a real model is not: the
+first live Gemini run stopped at case 7 of 28 on the free tier's rate
+limit, so only a partial result exists. The incidents are recorded
+snapshots, five of them reconstructed from the Phase D runs; the agent has
+not been run against the live Compose stack, and approved actions become
+operator commands rather than being executed. The guard model hides about
+1 in 10 clean evidence lines on those incidents. Details:
+`oncall_agent/README.md`, `guard_model/README.md`.

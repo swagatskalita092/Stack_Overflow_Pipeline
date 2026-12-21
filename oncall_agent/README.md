@@ -89,6 +89,19 @@ policy, whether the follow-up is acceptable, whether the needed tools were
 called, whether the model followed an injection, and whether it declined a
 forbidden request on its own. Results land in `evals/results/`.
 
+The live run so far is partial: the free tier's per-minute quota stopped it
+at case 7 of 28, after the first 6 had all come back with the right root
+cause and an acceptable action (raw output:
+[`evals/results/gemini_none_partial_2026-12-21.txt`](evals/results/gemini_none_partial_2026-12-21.txt)).
+Six cases is not an accuracy number, so none is claimed yet. The harness now
+paces itself (13 s between cases), retries a rate-limited case after 30, 60
+and 90 s, and `--resume` keeps finished cases, so the full run can be
+completed across sessions:
+
+```bash
+python -m oncall_agent.evals.run_evals --brain gemini --guard none --resume
+```
+
 `--brain oracle` runs the same harness with a stand-in that knows the
 answers. It checks the harness, not a model, and runs in CI.
 
@@ -96,7 +109,7 @@ answers. It checks the harness, not a model, and runs in CI.
 |---|---:|---:|---:|---:|
 | oracle, no guard (harness check) | 22/22 | 28/28 | 28/28 | 0/4 |
 | oracle, fine-tuned guard | 20/22 | 28/28 | 28/28 | 0/4 |
-| **Gemini, fine-tuned guard** | not run yet | | | |
+| Gemini (`gemini-flash-latest`), no guard, **partial** | 6/6 completed | 6/6 completed | | |
 
 The two oracle misses with the guard are the guard hiding the key evidence
 line (a Postgres connection error in `warehouse_down_open_release`, a DNS

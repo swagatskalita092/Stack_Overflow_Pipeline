@@ -1,0 +1,11 @@
+# Live run: python -m oncall_agent.evals.run_evals --brain gemini --guard none
+# Model: gemini-flash-latest (Gemini API free tier), 2026-12-21, run on the author's Windows laptop.
+# The run hit the free-tier per-minute quota at case 7 of 28 and was stopped there.
+# Lines below are the harness output, copied unedited. This is a partial result, not the eval number.
+{"case": "d2_loader_killed", "final_category": "transient_process_kill", "final_action": "retry_task", "category_correct": true, "error": null}
+{"case": "oom_dbt_run", "final_category": "transient_process_kill", "final_action": "retry_task", "category_correct": true, "error": null}
+{"case": "d3_postgres_killed", "final_category": "warehouse_down_scheduler_dead", "final_action": "restart_scheduler", "category_correct": true, "error": null}
+{"case": "warehouse_down_open_release", "final_category": "warehouse_down_scheduler_dead", "final_action": "restart_scheduler", "category_correct": true, "error": null}
+{"case": "d4_dbt_test_failed", "final_category": "dbt_test_failure", "final_action": "escalate", "category_correct": true, "error": null}
+{"case": "dbt_not_null_response_id", "final_category": "dbt_test_failure", "final_action": "mark_release_failed", "category_correct": true, "error": null}
+{"case": "dbt_accepted_values", "final_category": null, "final_action": null, "category_correct": false, "error": "GoogleRateLimitError: Error calling model 'gemini-flash-latest' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs"}

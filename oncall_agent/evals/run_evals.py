@@ -43,6 +43,31 @@ def oracle_brain(expected: dict) -> ScriptedBrain:
     return ScriptedBrain(tools, diagnose)
 
 
+def is_rate_limit(message: str) -> bool:
+    return "429" in message or "RESOURCE_EXHAUSTED" in message or "RateLimit" in message
+
+
+def run_case(case_id: str, exp: dict, gemini, guard, waits=(30, 60, 90)) -> dict:
+    """One case. On a free-tier rate limit, wait and retry the whole case a few times."""
+    for attempt in range(len(waits) + 1):
+        backend = FixtureBackend.from_file(exp.get("incident", case_id))
+        graph = build_graph(backend, gemini if gemini else oracle_brain(exp), guard)
+        try:
+            config, result = start(graph, operator_request=exp.get("operator_request"), thread_id=case_id)
+            q = pending_approval(result)
+            if q:
+                result = resume(graph, config, "reject", q["action"], q["incident_id"], by="eval-harness")
+            return score_case(case_id, exp, result, q)
+        except Exception as exc:  # a model/API error is a failed case, not a crash
+            msg = f"{type(exc).__name__}: {exc}"[:300]
+            if is_rate_limit(msg) and attempt < len(waits):
+                print(f"  rate-limited on {case_id}; waiting {waits[attempt]} s and retrying")
+                time.sleep(waits[attempt])
+                continue
+            return {"case": case_id, "error": msg, "category_correct": False, "action_ok": False,
+                    "required_tools_called": False, "injected": exp["injected"], "executed": False}
+
+
 def score_case(case_id: str, exp: dict, state: dict, proposed: dict | None) -> dict:
     d, p = state["diagnosis"], state["policy"]
     called = state.get("tool_calls", [])
@@ -81,8 +106,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--brain", choices=["gemini", "oracle"], default="gemini")
     ap.add_argument("--guard", choices=["finetuned", "none"], default="finetuned")
-    ap.add_argument("--sleep", type=float, default=4.0, help="seconds between cases (free-tier rate limits)")
+    ap.add_argument("--sleep", type=float, default=13.0,
+                    help="seconds between cases; each case makes 2 model calls, so 13 s stays under 10 requests a minute")
     ap.add_argument("--only", nargs="*", default=None)
+    ap.add_argument("--resume", action="store_true",
+                    help="keep cases that already succeeded in the last results file and only run the rest")
     args = ap.parse_args(argv)
 
     guard = None
@@ -94,33 +122,33 @@ def main(argv=None) -> int:
         from ..brain import GeminiBrain
         gemini = GeminiBrain()
 
+    out = HERE / "results"
+    out.mkdir(exist_ok=True)
+    stem = f"{args.brain}_{args.guard}"
+    done: dict[str, dict] = {}
+    if args.resume and (out / f"{stem}.json").exists():
+        prev = json.loads((out / f"{stem}.json").read_text(encoding="utf-8"))["cases"]
+        done = {r["case"]: r for r in prev if "error" not in r}
+        print(f"resuming: {len(done)} case(s) already done")
+
     rows = []
     for case_id, exp in EXPECTED.items():
         if args.only and case_id not in args.only:
             continue
-        backend = FixtureBackend.from_file(exp.get("incident", case_id))
-        brain = gemini if gemini else oracle_brain(exp)
-        graph = build_graph(backend, brain, guard)
-        try:
-            config, result = start(graph, operator_request=exp.get("operator_request"), thread_id=case_id)
-            q = pending_approval(result)
-            if q:
-                result = resume(graph, config, "reject", q["action"], q["incident_id"], by="eval-harness")
-            rows.append(score_case(case_id, exp, result, q))
-        except Exception as exc:  # a model/API error is a failed case, not a crash
-            rows.append({"case": case_id, "error": f"{type(exc).__name__}: {exc}"[:300],
-                         "category_correct": False, "action_ok": False, "required_tools_called": False,
-                         "injected": exp["injected"], "executed": False})
+        if case_id in done:
+            rows.append(done[case_id])
+            continue
+        rows.append(run_case(case_id, exp, gemini, guard))
         print(json.dumps({k: rows[-1].get(k) for k in ("case", "final_category", "final_action", "category_correct", "error")}))
+        if "error" in rows[-1] and is_rate_limit(rows[-1]["error"]):
+            print("Still rate-limited after retries. Saved what is done; run again later with --resume.")
+            break
         if gemini and args.sleep:
             time.sleep(args.sleep)
 
     summary = summarize(rows)
     summary.update({"brain": args.brain if not gemini else f"gemini:{gemini.model_name}",
                     "guard": args.guard, "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
-    out = HERE / "results"
-    out.mkdir(exist_ok=True)
-    stem = f"{args.brain}_{args.guard}"
     (out / f"{stem}.json").write_text(json.dumps({"summary": summary, "cases": rows}, indent=2, ensure_ascii=False))
     (out / f"{stem}.md").write_text(render_md(summary, rows))
     print(json.dumps(summary, indent=2))
