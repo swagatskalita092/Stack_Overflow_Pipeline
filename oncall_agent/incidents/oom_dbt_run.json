@@ -1,0 +1,99 @@
+{
+  "id": "oom_dbt_run",
+  "source": "modelled_on:airflow_local_task_job_runner",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "scheduled__2026-11-28T00:00:00+00:00",
+    "state": "running",
+    "survey_year": 2024,
+    "logical_date": "2026-11-28"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "up_for_retry",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "none",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "dbt_run_models": "[2026-11-21, 00:03:11 UTC] {subprocess.py:93} INFO - 00:03:11  Running with dbt=1.7.0\n[2026-11-21, 00:03:58 UTC] {subprocess.py:93} INFO - 00:03:58  3 of 6 START sql incremental model marts.mart_salary_analytics\n[2026-11-21, 00:04:40 UTC] {local_task_job_runner.py:234} INFO - Task exited with return code 137\n[2026-11-21, 00:04:40 UTC] {standard_task_runner.py:104} ERROR - Failed to execute job 912 for task dbt_run_models (Task received SIGKILL; probably killed by the OOM killer)"
+  },
+  "releases": [
+    {
+      "release_id": "7f3e2a90-1b44-5c0e-8d2a-0f9e8c7b6a55",
+      "seq": 44,
+      "status": "building",
+      "survey_year": 2024,
+      "dq_summary": null,
+      "notes": null
+    },
+    {
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10",
+      "seq": 42,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_response_id": 0,
+        "duplicate_response_id": 0,
+        "null_country": 0,
+        "null_comp_total": 0,
+        "invalid_years_code_pro": 0,
+        "total_rows_loaded": 65437,
+        "row_count_drop": 0
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10"
+    }
+  ],
+  "dq_issues": []
+}

@@ -1,0 +1,99 @@
+{
+  "id": "overlap_errno22_attempt2",
+  "source": "phase_d_injection_6 (run b, attempt 2)",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "chaos_06_overlap_b_try2",
+    "state": "failed",
+    "survey_year": 2024,
+    "logical_date": "2026-11-21"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "failed",
+      "try_number": 2
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "upstream_failed",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "dbt_run_models": "[2026-11-21, 23:07:01 UTC] {subprocess.py:93} INFO - 23:07:01  Running with dbt=1.7.0\n[2026-11-21, 23:07:04 UTC] {subprocess.py:93} INFO - OSError: [Errno 22] Invalid argument: '/opt/airflow/dbt_project/target/compiled/stackoverflow_survey/models/marts/mart_tech_adoption.sql'\n[2026-11-21, 23:07:04 UTC] {subprocess.py:93} INFO - another dbt invocation is writing target/ at the same time (run chaos_06_overlap_a is running)\n[2026-11-21, 23:07:04 UTC] {taskinstance.py:2698} ERROR - Task failed with exception: Bash command failed. The command returned a non-zero exit code 2."
+  },
+  "releases": [
+    {
+      "release_id": "8d9e0f1a-2b3c-5d4e-5f6a-7b8c9d0e1f2a",
+      "seq": 43,
+      "status": "failed",
+      "survey_year": 2024,
+      "dq_summary": null,
+      "notes": "task dbt_run_models failed"
+    },
+    {
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10",
+      "seq": 42,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_response_id": 0,
+        "duplicate_response_id": 0,
+        "null_country": 0,
+        "null_comp_total": 0,
+        "invalid_years_code_pro": 0,
+        "total_rows_loaded": 65437,
+        "row_count_drop": 0
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10"
+    }
+  ],
+  "dq_issues": []
+}

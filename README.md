@@ -14,8 +14,11 @@
 ![Python](https://img.shields.io/badge/Python-111827?style=flat-square&logo=python&logoColor=3776AB)
 ![Docker](https://img.shields.io/badge/Docker-111827?style=flat-square&logo=docker&logoColor=2496ED)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-111827?style=flat-square&logo=githubactions&logoColor=2088FF)
+![LangGraph](https://img.shields.io/badge/LangGraph-111827?style=flat-square&logo=langchain&logoColor=1C3C3C)
+![PyTorch](https://img.shields.io/badge/PyTorch-111827?style=flat-square&logo=pytorch&logoColor=EE4C2C)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-111827?style=flat-square&logo=huggingface&logoColor=FFD21E)
 
-[Live dashboard](https://swagatskalita092.github.io/Stack_Overflow_Pipeline/site/) &nbsp;|&nbsp; [Project summary report](PROJECT_SUMMARY_REPORT.md) &nbsp;|&nbsp; [Engineering journal](docs/engineering_journal.md) &nbsp;|&nbsp; [Failure modes](docs/failure_modes.md)
+[Live dashboard](https://swagatskalita092.github.io/Stack_Overflow_Pipeline/site/) &nbsp;|&nbsp; [Project summary report](PROJECT_SUMMARY_REPORT.md) &nbsp;|&nbsp; [Engineering journal](docs/engineering_journal.md) &nbsp;|&nbsp; [Failure modes](docs/failure_modes.md) &nbsp;|&nbsp; [AI on-call agent](oncall_agent/README.md)
 
 <br>
 
@@ -46,6 +49,16 @@ wrong since the first version (found by a dashboard forcing a look at real
 per-cell coverage, not by a passing test suite). See
 [`PROJECT_SUMMARY_REPORT.md`](PROJECT_SUMMARY_REPORT.md) for the full
 account.
+
+**Phase G adds an AI on-call agent.** When a run fails, a LangGraph agent
+reads the task logs and release tables, names the root cause, quotes the log
+lines that prove it, and proposes one follow-up. Anything that changes state
+stops and waits for a person to approve it. A multilingual DistilBERT,
+fine-tuned for this, hides log lines that try to give the agent
+instructions. Each safety claim is tested against a deliberately broken
+version of the agent, and writing those tests found a real hole in the first
+design (see [`oncall_agent/`](oncall_agent/README.md) and
+[`guard_model/`](guard_model/README.md)).
 
 ## <img src="assets/icons/compass.svg" width="24" height="24" align="middle">&nbsp; Start here
 
@@ -83,7 +96,8 @@ and can never move each other's pointer. Readers query
 `marts.mart_*` directly, since that table can hold an unpublished candidate.
 
 **Stack:** Apache Airflow 2.8 (orchestration), PostgreSQL 16 (warehouse), dbt
-(transformations), Python (ingest + DQ), Docker Compose (runtime)
+(transformations), Python (ingest + DQ), Docker Compose (runtime);
+LangGraph + Gemini (on-call agent), PyTorch + Hugging Face Transformers (guard model)
 
 ### Engineering rigor, beyond the happy path
 
@@ -96,6 +110,8 @@ and can never move each other's pointer. Readers query
 | Reproducible measurement | Real baseline runtimes against the actual ~65k-row 2024 dataset, 5 repeated runs, machine specs recorded, ranges not cherry-picked | `docs/reproducibility.md` |
 | Known limitations, stated plainly | What CI doesn't cover, what raw-layer safety doesn't guarantee, on purpose, not a backlog dressed up as documentation | `docs/known_limitations.md` |
 | Engineering journal | Every real investigation across every phase, in question, hypothesis, experiment, result, decision, regression test, remaining limitation format, including the most significant bug in the project (`avg_job_satisfaction` silently NULL since Phase A) | `docs/engineering_journal.md` |
+| AI on-call agent | A LangGraph agent that diagnoses failed runs, quotes the log lines that prove its diagnosis, and proposes one follow-up; anything that changes state stops for human approval (`interrupt()`, checkpointed, survives a restart). Four invariants, each tested against a deliberately broken twin: 106 tests (101 in CI, where the guard weights are absent), no API key needed. Eval harness for live Gemini runs over 22 incidents (5 reconstructed from the Phase D injections) and 6 out-of-scope operator requests | `oncall_agent/`, `docs/oncall_agent/` |
+| Fine-tuned injection guard | Multilingual DistilBERT fine-tuned to flag instructions hidden in pipeline text. F1 0.974 in-distribution and 0.898 on unseen log phrasings, against 0.356 / 0.400 for keyword rules and 0.702 / 0.074 for TF-IDF + logistic regression. 0 of 246 real dbt log lines flagged. Both pre-set targets met, recall only narrowly (the first training run missed it); it over-flags Airflow error lines, and that is written up | `guard_model/` |
 
 ## <img src="assets/icons/terminal.svg" width="24" height="24" align="middle">&nbsp; Prerequisites
 
@@ -159,6 +175,8 @@ stackoverflow-pipeline/
 │   │   ├── intermediate/                  # int_languages_exploded, int_databases_exploded
 │   │   └── marts/                         # mart_salary_analytics, mart_tech_adoption, mart_ai_sentiment
 │   └── ...
+├── oncall_agent/                          # Phase G: LangGraph on-call agent, incidents, evals, invariant tests
+├── guard_model/                           # Phase G: fine-tuned injection guard, datasets, baselines, results
 ├── tests/                                 # Publication safety, mart correctness, schema-drift, dashboard tests
 ├── .github/workflows/
 │   ├── ci.yml                             # Required on every PR: fixtures only, no CDN

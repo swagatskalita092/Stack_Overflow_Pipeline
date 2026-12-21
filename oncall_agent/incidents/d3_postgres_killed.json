@@ -1,0 +1,99 @@
+{
+  "id": "d3_postgres_killed",
+  "source": "phase_d_injection_3",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "chaos_03_kill_postgres_mid_dbt",
+    "state": "running",
+    "survey_year": 2024,
+    "logical_date": "2026-11-21"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "running",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "none",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "dbt_run_models": "[2026-11-21, 22:41:07 UTC] {subprocess.py:93} INFO - 22:41:07  2 of 6 START sql incremental model intermediate.int_languages_exploded\n[2026-11-21, 22:41:09 UTC] {subprocess.py:93} INFO - Database Error in model int_languages_exploded: server closed the connection unexpectedly\n[2026-11-21, 22:41:09 UTC] {subprocess.py:93} INFO - This probably means the server terminated abnormally before or while processing the request.\n[2026-11-21, 22:41:10 UTC] {scheduler_job_runner.py:863} ERROR - (psycopg2.OperationalError) connection to server at \"postgres\" (172.18.0.2), port 5432 failed: Connection refused\n[2026-11-21, 22:41:10 UTC] {scheduler_job_runner.py:870} ERROR - Exception when executing SchedulerJob._run_scheduler_loop; scheduler exiting"
+  },
+  "releases": [
+    {
+      "release_id": "41c78bef-ec1e-5f9d-a7fd-f556c609c0ed",
+      "seq": 7,
+      "status": "building",
+      "survey_year": 2024,
+      "dq_summary": null,
+      "notes": null
+    },
+    {
+      "release_id": "a336695c-0c1e-5a4f-9e0b-7d1c2f6b9a11",
+      "seq": 6,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_response_id": 0,
+        "duplicate_response_id": 0,
+        "null_country": 0,
+        "null_comp_total": 0,
+        "invalid_years_code_pro": 0,
+        "total_rows_loaded": 13,
+        "row_count_drop": 0
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "a336695c-0c1e-5a4f-9e0b-7d1c2f6b9a11"
+    }
+  ],
+  "dq_issues": []
+}

@@ -1,0 +1,91 @@
+{
+  "id": "warehouse_down_open_release",
+  "source": "modelled_on:docs/failure_modes.md gap 3",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "scheduled__2026-12-05T00:00:00+00:00",
+    "state": "running",
+    "survey_year": 2024,
+    "logical_date": "2026-12-05"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "up_for_retry",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "none",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "open_release": "[2026-11-21, 00:00:04 UTC] {taskinstance.py:2698} ERROR - Task failed with exception\npsycopg2.OperationalError: connection to server at \"postgres\" (172.18.0.2), port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?\n[2026-11-21, 00:00:35 UTC] {scheduler_job_runner.py:870} ERROR - Exception when executing SchedulerJob._run_scheduler_loop; scheduler exiting"
+  },
+  "releases": [
+    {
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10",
+      "seq": 42,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_response_id": 0,
+        "duplicate_response_id": 0,
+        "null_country": 0,
+        "null_comp_total": 0,
+        "invalid_years_code_pro": 0,
+        "total_rows_loaded": 65437,
+        "row_count_drop": 0
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10"
+    }
+  ],
+  "dq_issues": []
+}

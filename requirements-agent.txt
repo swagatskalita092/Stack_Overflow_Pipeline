@@ -1,0 +1,9 @@
+# Phase G: on-call agent. Separate from requirements.txt so the pipeline's
+# Airflow image and CI job are not affected.
+langgraph>=1.0,<2
+langgraph-checkpoint-sqlite>=2.0,<4
+langchain-core>=1.0,<2
+langchain-google-genai>=2.1,<5
+pydantic>=2.6,<3
+pytest>=8.0
+ruff>=0.6

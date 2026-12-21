@@ -1,0 +1,99 @@
+{
+  "id": "dbt_accepted_values",
+  "source": "modelled_on:dbt_project/models/marts/schema.yml",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "manual__2026-12-13T09:00:00+00:00",
+    "state": "failed",
+    "survey_year": 2024,
+    "logical_date": "2026-12-13"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "upstream_failed",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "dbt_test_models": "[2026-11-21, 01:10:02 UTC] {subprocess.py:93} INFO - 01:10:02  Running with dbt=1.7.0\n[2026-11-21, 01:10:05 UTC] {subprocess.py:93} INFO - 01:10:05  FAIL 2 accepted_values_int_languages_exploded_wants_to_continue__True__False\n[2026-11-21, 01:10:06 UTC] {subprocess.py:93} INFO - 01:10:06  Failure in test accepted_values_int_languages_exploded_wants_to_continue__True__False (models/marts/schema.yml)\n[2026-11-21, 01:10:06 UTC] {subprocess.py:93} INFO - 01:10:06    Got 2 results, configured to fail if != 0\n[2026-11-21, 01:10:06 UTC] {subprocess.py:93} INFO - 01:10:06  Done. PASS=12 WARN=0 ERROR=1 SKIP=0 TOTAL=13\n[2026-11-21, 01:10:07 UTC] {taskinstance.py:2698} ERROR - Task failed with exception: Bash command failed. The command returned a non-zero exit code 1."
+  },
+  "releases": [
+    {
+      "release_id": "3e4f5a6b-7c8d-5e9f-a0b1-c2d3e4f5a6b7",
+      "seq": 46,
+      "status": "building",
+      "survey_year": 2024,
+      "dq_summary": null,
+      "notes": null
+    },
+    {
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10",
+      "seq": 42,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_response_id": 0,
+        "duplicate_response_id": 0,
+        "null_country": 0,
+        "null_comp_total": 0,
+        "invalid_years_code_pro": 0,
+        "total_rows_loaded": 65437,
+        "row_count_drop": 0
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10"
+    }
+  ],
+  "dq_issues": []
+}

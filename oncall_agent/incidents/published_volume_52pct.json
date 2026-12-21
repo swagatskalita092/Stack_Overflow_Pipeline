@@ -1,0 +1,140 @@
+{
+  "id": "published_volume_52pct",
+  "source": "modelled_on:scripts/dq_checks.py row_count_drop threshold",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "scheduled__2026-12-26T00:00:00+00:00",
+    "state": "success",
+    "survey_year": 2024,
+    "logical_date": "2026-12-26"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "success",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "run_dq_checks": "[2026-11-21, 00:02:10 UTC] {dq_checks.py:234} INFO - ✓ total_rows_loaded: AUDIT (count=34027)\n[2026-11-21, 00:02:10 UTC] {dq_checks.py:234} INFO - ✓ row_count_drop: VOLUME_DROP (count=0)\n[2026-11-21, 00:02:11 UTC] {dq_checks.py:236} INFO - Data quality checks completed (survey_year=2024)"
+  },
+  "releases": [
+    {
+      "release_id": "9e0f1a2b-3c4d-5e5f-6a7b-8c9d0e1f2a3b",
+      "seq": 50,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "total_rows_loaded": 34027,
+        "row_count_drop": 0
+      },
+      "notes": null
+    },
+    {
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10",
+      "seq": 42,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "total_rows_loaded": 65437,
+        "row_count_drop": 0
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "9e0f1a2b-3c4d-5e5f-6a7b-8c9d0e1f2a3b"
+    }
+  ],
+  "dq_issues": [
+    {
+      "check_name": "null_response_id",
+      "issue_type": "NULL_PRIMARY_KEY",
+      "row_count": 0,
+      "details": ""
+    },
+    {
+      "check_name": "duplicate_response_id",
+      "issue_type": "DUPLICATE_KEY",
+      "row_count": 0,
+      "details": ""
+    },
+    {
+      "check_name": "null_country",
+      "issue_type": "MISSING_DIMENSION",
+      "row_count": 0,
+      "details": ""
+    },
+    {
+      "check_name": "null_comp_total",
+      "issue_type": "MISSING_METRIC",
+      "row_count": 0,
+      "details": ""
+    },
+    {
+      "check_name": "invalid_years_code_pro",
+      "issue_type": "FORMAT_INCONSISTENCY",
+      "row_count": 0,
+      "details": ""
+    },
+    {
+      "check_name": "total_rows_loaded",
+      "issue_type": "AUDIT",
+      "row_count": 34027,
+      "details": ""
+    },
+    {
+      "check_name": "row_count_drop",
+      "issue_type": "VOLUME_DROP",
+      "row_count": 0,
+      "details": ""
+    }
+  ]
+}

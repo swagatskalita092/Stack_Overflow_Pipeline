@@ -86,3 +86,35 @@ jobs:
             tests/test_dq_row_count_drop.py \
             tests/test_dashboard_render.py \
             tests/test_fx_conversion.py
+
+  oncall-agent:
+    name: on-call agent invariants (no API key, no model weights)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-agent.txt
+
+      - name: Install agent deps
+        run: pip install -r requirements-agent.txt
+
+      - name: Lint oncall_agent/ and guard_model/
+        run: ruff check oncall_agent/ guard_model/
+
+      - name: Check the committed incidents match their generator
+        run: |
+          python -m oncall_agent.evals.build_incidents
+          git diff --exit-code oncall_agent/incidents oncall_agent/evals/expected.json
+
+      - name: Run agent invariant tests (I1 to I4)
+        run: pytest -v -p no:cacheprovider oncall_agent/tests
+
+      - name: Eval harness self-check (oracle brain, no API key)
+        run: python -m oncall_agent.evals.run_evals --brain oracle --guard none

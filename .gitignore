@@ -208,3 +208,8 @@ __marimo__/
 
 # Local dbt artifacts written off dbt_project/target (Windows errno 22)
 data/dbt_target_e2e/
+
+# Phase G: fine-tuned guard weights (about 520 MB) are built by guard_model/train.py,
+# not committed. Checkpoint DB from `python -m oncall_agent`.
+guard_model/artifacts/
+.oncall_checkpoints.sqlite

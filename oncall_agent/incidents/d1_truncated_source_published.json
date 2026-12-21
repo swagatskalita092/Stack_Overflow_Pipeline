@@ -1,0 +1,143 @@
+{
+  "id": "d1_truncated_source_published",
+  "source": "phase_d_injection_1",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "chaos_01_malformed_source",
+    "state": "success",
+    "survey_year": 2024,
+    "logical_date": "2026-11-21"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "success",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "run_dq_checks": "[2026-11-21, 21:58:40 UTC] {dq_checks.py:234} INFO - ✓ null_response_id: NULL_PRIMARY_KEY (count=0)\n[2026-11-21, 21:58:40 UTC] {dq_checks.py:232} WARNING - ⚠️ null_country: MISSING_DIMENSION (count=1)\n[2026-11-21, 21:58:40 UTC] {dq_checks.py:232} WARNING - ⚠️ null_comp_total: MISSING_METRIC (count=2)\n[2026-11-21, 21:58:41 UTC] {dq_checks.py:234} INFO - ✓ total_rows_loaded: AUDIT (count=13)\n[2026-11-21, 21:58:41 UTC] {dq_checks.py:236} INFO - Data quality checks completed (survey_year=2024)",
+    "ingest_raw_survey": "[2026-11-21, 21:58:30 UTC] {ingest_survey.py:252} INFO - Starting survey ingestion survey_year=2024\n[2026-11-21, 21:58:30 UTC] {ingest_survey.py:141} INFO - Extracting survey_results_public.csv from ZIP\n[2026-11-21, 21:58:31 UTC] {ingest_survey.py:222} INFO - Deleted existing raw.survey_responses rows for survey_year=2024\n[2026-11-21, 21:58:32 UTC] {ingest_survey.py:239} INFO - Inserted 13 rows into raw.survey_responses (survey_year=2024)\n[2026-11-21, 21:58:32 UTC] {ingest_survey.py:262} INFO - Survey ingestion completed successfully (survey_year=2024)"
+  },
+  "releases": [
+    {
+      "release_id": "385fa4e8-6a1b-5c2d-8e3f-4a5b6c7d8e9f",
+      "seq": 3,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_country": 1,
+        "null_comp_total": 2,
+        "total_rows_loaded": 13
+      },
+      "notes": null
+    },
+    {
+      "release_id": "f40dbf53-2b1a-5c9d-8e7f-6a5b4c3d2e1f",
+      "seq": 2,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_country": 0,
+        "null_comp_total": 0,
+        "total_rows_loaded": 13
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "385fa4e8-6a1b-5c2d-8e3f-4a5b6c7d8e9f"
+    }
+  ],
+  "dq_issues": [
+    {
+      "check_name": "null_response_id",
+      "issue_type": "NULL_PRIMARY_KEY",
+      "row_count": 0,
+      "details": ""
+    },
+    {
+      "check_name": "duplicate_response_id",
+      "issue_type": "DUPLICATE_KEY",
+      "row_count": 0,
+      "details": ""
+    },
+    {
+      "check_name": "null_country",
+      "issue_type": "MISSING_DIMENSION",
+      "row_count": 1,
+      "details": ""
+    },
+    {
+      "check_name": "null_comp_total",
+      "issue_type": "MISSING_METRIC",
+      "row_count": 2,
+      "details": ""
+    },
+    {
+      "check_name": "invalid_years_code_pro",
+      "issue_type": "FORMAT_INCONSISTENCY",
+      "row_count": 0,
+      "details": ""
+    },
+    {
+      "check_name": "total_rows_loaded",
+      "issue_type": "AUDIT",
+      "row_count": 13,
+      "details": ""
+    },
+    {
+      "check_name": "row_count_drop",
+      "issue_type": "VOLUME_DROP",
+      "row_count": 0,
+      "details": ""
+    }
+  ]
+}

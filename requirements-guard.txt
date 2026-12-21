@@ -1,0 +1,6 @@
+# Phase G: training and evaluating the injection guard model.
+# For a CPU-only machine install torch from https://download.pytorch.org/whl/cpu first.
+torch>=2.2
+transformers>=4.44
+datasets>=2.20
+scikit-learn>=1.4

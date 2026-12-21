@@ -1,0 +1,99 @@
+{
+  "id": "d2_loader_killed",
+  "source": "phase_d_injection_2",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "chaos_02_kill_loader_mid_truncate",
+    "state": "running",
+    "survey_year": 2024,
+    "logical_date": "2026-11-21"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "up_for_retry",
+      "try_number": 1
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "none",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "ingest_raw_survey": "[2026-11-21, 22:14:02 UTC] {ingest_survey.py:252} INFO - Starting survey ingestion survey_year=2024\n[2026-11-21, 22:14:02 UTC] {ingest_survey.py:141} INFO - Extracting survey_results_public.csv from ZIP\n[2026-11-21, 22:14:03 UTC] {ingest_survey.py:222} INFO - Deleted existing raw.survey_responses rows for survey_year=2024\n[2026-11-21, 22:14:28 UTC] {local_task_job_runner.py:234} INFO - Task exited with return code Negsignal.SIGKILL\n[2026-11-21, 22:14:28 UTC] {taskinstance.py:2698} INFO - Marking task as UP_FOR_RETRY. dag_id=stackoverflow_survey_pipeline, task_id=ingest_raw_survey"
+  },
+  "releases": [
+    {
+      "release_id": "a336695c-0c1e-5a4f-9e0b-7d1c2f6b9a11",
+      "seq": 6,
+      "status": "building",
+      "survey_year": 2024,
+      "dq_summary": null,
+      "notes": null
+    },
+    {
+      "release_id": "385fa4e8-6a1b-5c2d-8e3f-4a5b6c7d8e9f",
+      "seq": 3,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_response_id": 0,
+        "duplicate_response_id": 0,
+        "null_country": 1,
+        "null_comp_total": 2,
+        "invalid_years_code_pro": 0,
+        "total_rows_loaded": 13,
+        "row_count_drop": 0
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "385fa4e8-6a1b-5c2d-8e3f-4a5b6c7d8e9f"
+    }
+  ],
+  "dq_issues": []
+}

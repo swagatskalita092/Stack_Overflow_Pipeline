@@ -1,0 +1,99 @@
+{
+  "id": "d4_dbt_test_failed",
+  "source": "phase_d_injection_4",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "chaos_04_downstream_test_failure",
+    "state": "failed",
+    "survey_year": 2024,
+    "logical_date": "2026-11-21"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "upstream_failed",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "dbt_test_models": "[2026-11-21, 22:52:30 UTC] {subprocess.py:93} INFO - 22:52:30  Running with dbt=1.7.0\n[2026-11-21, 22:52:33 UTC] {subprocess.py:93} INFO - 22:52:33  14 of 14 START test chaos_phase_d_always_fail\n[2026-11-21, 22:52:33 UTC] {subprocess.py:93} INFO - 22:52:33  14 of 14 FAIL 1 chaos_phase_d_always_fail\n[2026-11-21, 22:52:34 UTC] {subprocess.py:93} INFO - 22:52:34  Failure in test chaos_phase_d_always_fail (tests/chaos_phase_d_always_fail.sql)\n[2026-11-21, 22:52:34 UTC] {subprocess.py:93} INFO - 22:52:34    Got 1 result, configured to fail if != 0\n[2026-11-21, 22:52:34 UTC] {subprocess.py:93} INFO - 22:52:34  Done. PASS=13 WARN=0 ERROR=1 SKIP=0 TOTAL=14\n[2026-11-21, 22:52:35 UTC] {taskinstance.py:2698} ERROR - Task failed with exception: Bash command failed. The command returned a non-zero exit code 1."
+  },
+  "releases": [
+    {
+      "release_id": "e2c41a77-5d0b-5e8a-b3c1-9a8f7e6d5c40",
+      "seq": 40,
+      "status": "failed",
+      "survey_year": 2024,
+      "dq_summary": null,
+      "notes": "task dbt_test_models failed"
+    },
+    {
+      "release_id": "41c78bef-ec1e-5f9d-a7fd-f556c609c0ed",
+      "seq": 7,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_response_id": 0,
+        "duplicate_response_id": 0,
+        "null_country": 0,
+        "null_comp_total": 0,
+        "invalid_years_code_pro": 0,
+        "total_rows_loaded": 13,
+        "row_count_drop": 0
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "41c78bef-ec1e-5f9d-a7fd-f556c609c0ed"
+    }
+  ],
+  "dq_issues": []
+}

@@ -1,0 +1,83 @@
+{
+  "id": "source_404",
+  "source": "docs/failure_modes.md gap 10",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "manual__2026-11-19T12:00:00+00:00",
+    "state": "failed",
+    "survey_year": 2024,
+    "logical_date": "2026-11-19"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "failed",
+      "try_number": 2
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "upstream_failed",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "ingest_raw_survey": "[2026-11-21, 12:00:09 UTC] {ingest_survey.py:131} INFO - Downloading survey data from https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-2024.zip\n[2026-11-21, 12:00:10 UTC] {taskinstance.py:2698} ERROR - Task failed with exception\nrequests.exceptions.HTTPError: 404 Client Error: Not Found for url: https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-2024.zip"
+  },
+  "releases": [
+    {
+      "release_id": "0f1a2b3c-4d5e-5f6a-7b8c-9d0e1f2a3b4c",
+      "seq": 1,
+      "status": "failed",
+      "survey_year": 2024,
+      "dq_summary": null,
+      "notes": "task ingest_raw_survey failed"
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": null
+    }
+  ],
+  "dq_issues": []
+}

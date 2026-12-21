@@ -1,0 +1,107 @@
+{
+  "id": "render_permission_denied",
+  "source": "modelled_on:airflow/dags render_dashboard",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "scheduled__2027-01-16T00:00:00+00:00",
+    "state": "failed",
+    "survey_year": 2024,
+    "logical_date": "2027-01-16"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "failed",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "render_dashboard": "[2026-11-21, 00:09:02 UTC] {render_dashboard.py:1190} INFO - Rendering docs/site from marts.v_*\n[2026-11-21, 00:09:03 UTC] {taskinstance.py:2698} ERROR - Task failed with exception\nPermissionError: [Errno 13] Permission denied: '/opt/airflow/docs/site/index.html'\n[2026-11-21, 00:09:03 UTC] {stackoverflow_pipeline_dag.py:131} WARNING - render_dashboard failed; leaving dwh.active_release untouched (publish_release already committed)"
+  },
+  "releases": [
+    {
+      "release_id": "3c4d5e6f-7a8b-5c9d-0e1f-2a3b4c5d6e7f",
+      "seq": 53,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_response_id": 0,
+        "duplicate_response_id": 0,
+        "null_country": 0,
+        "null_comp_total": 0,
+        "invalid_years_code_pro": 0,
+        "total_rows_loaded": 65437,
+        "row_count_drop": 0
+      },
+      "notes": null
+    },
+    {
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10",
+      "seq": 42,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_response_id": 0,
+        "duplicate_response_id": 0,
+        "null_country": 0,
+        "null_comp_total": 0,
+        "invalid_years_code_pro": 0,
+        "total_rows_loaded": 65437,
+        "row_count_drop": 0
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "3c4d5e6f-7a8b-5c9d-0e1f-2a3b4c5d6e7f"
+    }
+  ],
+  "dq_issues": []
+}

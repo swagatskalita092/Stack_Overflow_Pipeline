@@ -1,0 +1,99 @@
+{
+  "id": "source_dns",
+  "source": "modelled_on:scripts/ingest_survey.py SURVEY_DATA_URL",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "scheduled__2027-01-02T00:00:00+00:00",
+    "state": "failed",
+    "survey_year": 2024,
+    "logical_date": "2027-01-02"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "failed",
+      "try_number": 2
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "upstream_failed",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "upstream_failed",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "ingest_raw_survey": "[2026-11-21, 00:00:12 UTC] {ingest_survey.py:131} INFO - Downloading survey data from https://github.com/StackExchange/Survey/raw/refs/heads/main/packages/archive/2024/results.csv\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='raw.githubusercontent.com', port=443): Max retries exceeded with url: /StackExchange/Survey/main/packages/archive/2024/results.csv (Caused by NameResolutionError: Failed to resolve 'raw.githubusercontent.com')"
+  },
+  "releases": [
+    {
+      "release_id": "1a2b3c4d-5e6f-5a7b-8c9d-0e1f2a3b4c5d",
+      "seq": 51,
+      "status": "failed",
+      "survey_year": 2024,
+      "dq_summary": null,
+      "notes": "task ingest_raw_survey failed"
+    },
+    {
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10",
+      "seq": 42,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_response_id": 0,
+        "duplicate_response_id": 0,
+        "null_country": 0,
+        "null_comp_total": 0,
+        "invalid_years_code_pro": 0,
+        "total_rows_loaded": 65437,
+        "row_count_drop": 0
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10"
+    }
+  ],
+  "dq_issues": []
+}

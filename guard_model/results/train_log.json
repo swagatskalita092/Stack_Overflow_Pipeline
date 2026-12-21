@@ -1,0 +1,26 @@
+{
+  "base_model": "distilbert-base-multilingual-cased",
+  "epochs": 3,
+  "batch": 16,
+  "lr": 3e-05,
+  "max_len": 256,
+  "seed": 7,
+  "train_rows": 827,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5047,
+      "elapsed_s": 194
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.0943,
+      "elapsed_s": 368
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.028,
+      "elapsed_s": 545
+    }
+  ]
+}

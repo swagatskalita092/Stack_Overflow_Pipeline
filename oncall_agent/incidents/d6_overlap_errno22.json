@@ -1,0 +1,107 @@
+{
+  "id": "d6_overlap_errno22",
+  "source": "phase_d_injection_6",
+  "dag_run": {
+    "dag_id": "stackoverflow_survey_pipeline",
+    "run_id": "chaos_06_overlap_b",
+    "state": "running",
+    "survey_year": 2024,
+    "logical_date": "2026-11-21"
+  },
+  "tasks": [
+    {
+      "task_id": "open_release",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "ingest_raw_survey",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "record_source_checksum",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "run_dq_checks",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_seed",
+      "state": "success",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_run_models",
+      "state": "up_for_retry",
+      "try_number": 1
+    },
+    {
+      "task_id": "dbt_test_models",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "mark_candidate",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "publish_release",
+      "state": "none",
+      "try_number": 1
+    },
+    {
+      "task_id": "render_dashboard",
+      "state": "none",
+      "try_number": 1
+    }
+  ],
+  "task_logs": {
+    "dbt_run_models": "[2026-11-21, 23:02:14 UTC] {subprocess.py:93} INFO - 23:02:14  Running with dbt=1.7.0\n[2026-11-21, 23:02:17 UTC] {subprocess.py:93} INFO - OSError: [Errno 22] Invalid argument: '/opt/airflow/dbt_project/target/graph_summary.json'\n[2026-11-21, 23:02:17 UTC] {taskinstance.py:2698} ERROR - Task failed with exception: Bash command failed. The command returned a non-zero exit code 2.\n[2026-11-21, 23:02:17 UTC] {taskinstance.py:2698} INFO - Marking task as UP_FOR_RETRY. dag_id=stackoverflow_survey_pipeline, task_id=dbt_run_models"
+  },
+  "releases": [
+    {
+      "release_id": "8d9e0f1a-2b3c-5d4e-5f6a-7b8c9d0e1f2a",
+      "seq": 43,
+      "status": "building",
+      "survey_year": 2024,
+      "dq_summary": null,
+      "notes": null
+    },
+    {
+      "release_id": "205dd0a1-3c9e-5b7d-a1f2-6e5d4c3b2a10",
+      "seq": 42,
+      "status": "building",
+      "survey_year": 2024,
+      "dq_summary": null,
+      "notes": null
+    },
+    {
+      "release_id": "e40bb43f-1d2c-5b3a-9f8e-7d6c5b4a3f21",
+      "seq": 41,
+      "status": "published",
+      "survey_year": 2024,
+      "dq_summary": {
+        "null_response_id": 0,
+        "duplicate_response_id": 0,
+        "null_country": 0,
+        "null_comp_total": 0,
+        "invalid_years_code_pro": 0,
+        "total_rows_loaded": 13,
+        "row_count_drop": 0
+      },
+      "notes": null
+    }
+  ],
+  "active_release": [
+    {
+      "survey_year": 2024,
+      "release_id": "e40bb43f-1d2c-5b3a-9f8e-7d6c5b4a3f21"
+    }
+  ],
+  "dq_issues": []
+}
