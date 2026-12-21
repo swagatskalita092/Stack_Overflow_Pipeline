@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="Stack Overflow Survey Pipeline. An Airflow, dbt and Postgres pipeline with a candidate/publish release safety pattern." width="100%">
+<img src="assets/banner.png" alt="Stack Overflow Survey Pipeline with an AI On-Call Agent. An Airflow, dbt and Postgres pipeline with a candidate/publish release safety pattern, plus a LangGraph agent that diagnoses failed runs and waits for human approval." width="100%">
 
 <br>
 
@@ -24,12 +24,18 @@
 
 <img src="assets/release-flow.gif" alt="Animated diagram of a survey year moving through ingest, data quality checks, dbt build and test, mark_candidate, publish_release, the reader views, and the static dashboard render." width="900">
 
+<br><br>
+
+<img src="assets/oncall-agent-flow.gif" alt="Animated diagram of the AI on-call agent: a failed run, read-only evidence tools, the fine-tuned guard model hiding an injected log line, Gemini diagnosing the cause with quoted evidence, the deterministic policy refusing a retry, the interrupt() approval step, and the recorded command and incident report." width="900">
+
+<sub>Top: how a survey year gets published safely. Bottom: what the AI on-call agent does when a run fails.</sub>
+
 </div>
 
 <br>
 
-An end-to-end data engineering pipeline that ingests the Stack Overflow
-Developer Survey (**2023 and 2024**), runs it through structured data quality
+An end-to-end data engineering pipeline, with an AI on-call agent on top,
+that ingests the Stack Overflow Developer Survey (**2023 and 2024**), runs it through structured data quality
 checks, transforms it through a layered dbt model architecture, and publishes
 three analytical marts covering **salary benchmarks**, **technology
 adoption**, and **AI sentiment**. Every publish goes through a
