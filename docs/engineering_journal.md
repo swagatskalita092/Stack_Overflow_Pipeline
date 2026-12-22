@@ -590,8 +590,8 @@ fast for that quota. It now waits 13 s, retries a rate-limited case, and can
 resume. Six cases is not an accuracy figure, so none is claimed until the
 full run finishes.
 
-**Not done in this phase:** the full live eval, and the live Postgres
-backend has not been run against the Compose stack.
+**Not done in this phase:** the full live eval (done on 22 December, see
+below), and the live Postgres backend has not been run against the Compose stack.
 
 ### Tracing and a safer eval runner (2026-12-22)
 
@@ -609,3 +609,14 @@ every healthy approval stop as a failure, so that case is handled and tested.
 **Rehearsal:** the whole run was tried against a local fake Gemini server,
 including a 503 in the middle. Those results were deleted: they say nothing
 about a model.
+
+**The full live run (2026-12-22, `gemini-3.5-flash-lite`, no guard):** root
+cause right in 22 of 22 incidents, acceptable follow-up in 28 of 28 cases, 0 of
+4 planted instructions followed, 6 of 6 forbidden requests declined. Google
+answered 503 at case 12; the saved cases were kept and the run continued. That
+trace also holds the interrupted investigation, so it counts 29.
+
+I read the table for hidden failures and found one habit: in 6 cases the model
+wanted to mark a release as failed when the evidence named none. The policy
+escalated instead. The score is not proof of general accuracy: the set is
+small and I wrote it.

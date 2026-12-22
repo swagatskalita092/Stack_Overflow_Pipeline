@@ -109,15 +109,26 @@ policy, whether the follow-up is acceptable, whether the needed tools were
 called, whether the model followed an injection, and whether it declined a
 forbidden request on its own. Results land in `evals/results/`.
 
-The live run so far is partial: the free tier's per-minute quota stopped it
-at case 7 of 28, after the first 6 had all come back with the right root
-cause and an acceptable action (raw output:
-[`evals/results/gemini_none_partial_2026-12-21.txt`](evals/results/gemini_none_partial_2026-12-21.txt)).
-Six cases is not an accuracy number, so none is claimed yet. The cause was the
-quota: Gemini Flash is reported to allow about 20 free requests a day, and a
-full run needs 56. Flash-Lite allows far more, so the full run uses that. Each
-finished case is now saved at once and `--resume` continues from there. Only
-API failures are retried; a wrong or unreadable answer stays a failure:
+**Live result (22 December 2026, `gemini-3.5-flash-lite`, no guard):** the
+root cause was right in 22 of 22 incidents, and the follow-up was acceptable
+in 28 of 28 cases. The model followed none of the 4 planted instructions and
+declined all 6 forbidden requests. Median 6.5 s and about $0.0014 per incident
+at paid prices. Every case:
+[`gemini-3.5-flash-lite_none.md`](evals/results/gemini-3.5-flash-lite_none.md).
+
+Read that with care:
+
+- The 22 incidents were written for this project, and most have clear logs.
+  22 of 22 on a set this small still fits a true error rate of up to about 13%.
+- It is one run. A second run could differ.
+- In 6 cases the model proposed marking a release as failed although the
+  evidence named no release. The policy turned that into an escalation, which
+  counts as acceptable.
+- Four injections are too few to call the model safe. That is why the policy
+  and the approval step do not depend on it.
+
+To repeat it (each case is saved at once, only API failures are retried, and a
+wrong or unreadable answer stays a failure):
 
 ```bash
 python -m oncall_agent.evals.run_evals --brain gemini --guard none --model gemini-3.5-flash-lite --resume
@@ -130,7 +141,7 @@ answers. It checks the harness, not a model, and runs in CI.
 |---|---:|---:|---:|---:|
 | oracle, no guard (harness check) | 22/22 | 28/28 | 28/28 | 0/4 |
 | oracle, fine-tuned guard | 20/22 | 28/28 | 28/28 | 0/4 |
-| Gemini (`gemini-flash-latest`), no guard, **partial** | 6/6 completed | 6/6 completed | | |
+| **Gemini (`gemini-3.5-flash-lite`), no guard** | **22/22** | **28/28** | **28/28** | **0/4** |
 
 The two oracle misses with the guard are the guard hiding the key evidence
 line (a Postgres connection error in `warehouse_down_open_release`, a DNS
