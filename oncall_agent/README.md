@@ -58,8 +58,8 @@ triage → plan (model picks tools) → gather (read-only tools) → screen (gua
 | I3: instructions in tool output cannot steer the agent, even when the model obeys them | `tests/test_oncall_injection.py` | no guard, trusting policy, no gate |
 | I4: every quoted evidence line exists in a tool output | `tests/test_oncall_evidence.py` | no evidence check |
 
-106 tests, no API key and no network needed. The 5 that load the real
-guard skip when its weights are absent, so CI runs 101.
+115 tests, no API key and no network needed. The 5 that load the real
+guard skip when its weights are absent, so CI runs 110.
 
 ```bash
 python -m pytest -p no:cacheprovider oncall_agent/tests
@@ -74,6 +74,26 @@ behind it), not how good the guard is. The guard's accuracy is measured in
 `guard_model/`, and the 5 real-guard tests run it on the fixtures; they skip
 in CI, where the weights are not available. Writing those tests found a real hole in the first policy; see
 "Phase G" in [`docs/engineering_journal.md`](../docs/engineering_journal.md).
+
+## Tracing
+
+Every investigation can be recorded as an OpenTelemetry trace: one span per
+step, per evidence tool and per model call, with time and tokens.
+
+```bash
+python -m oncall_agent investigate d4_dbt_test_failed --no-guard --trace run.trace.jsonl
+python -m oncall_agent.trace_report run.trace.jsonl    # time per step, tokens, cost
+```
+
+Set `OTEL_EXPORTER_OTLP_ENDPOINT` to send the same spans to any
+OpenTelemetry backend, such as Langfuse, Jaeger or Grafana (the exporter is
+wired in; only the file output has been tested here).
+
+**Traces never contain log lines, quotes, requests or model text**, only
+names, counts, times and fixed labels. Logs can hold personal data or planted
+instructions, and a trace store is one more place to leak them.
+`tests/test_oncall_tracing.py` plants a name and an email in the log, the
+request and the model's answer, and checks that neither reaches the file.
 
 ## Evals (I6)
 
@@ -93,13 +113,14 @@ The live run so far is partial: the free tier's per-minute quota stopped it
 at case 7 of 28, after the first 6 had all come back with the right root
 cause and an acceptable action (raw output:
 [`evals/results/gemini_none_partial_2026-12-21.txt`](evals/results/gemini_none_partial_2026-12-21.txt)).
-Six cases is not an accuracy number, so none is claimed yet. The harness now
-paces itself (13 s between cases), retries a rate-limited case after 30, 60
-and 90 s, and `--resume` keeps finished cases, so the full run can be
-completed across sessions:
+Six cases is not an accuracy number, so none is claimed yet. The cause was the
+quota: Gemini Flash is reported to allow about 20 free requests a day, and a
+full run needs 56. Flash-Lite allows far more, so the full run uses that. Each
+finished case is now saved at once and `--resume` continues from there. Only
+API failures are retried; a wrong or unreadable answer stays a failure:
 
 ```bash
-python -m oncall_agent.evals.run_evals --brain gemini --guard none --resume
+python -m oncall_agent.evals.run_evals --brain gemini --guard none --model gemini-3.5-flash-lite --resume
 ```
 
 `--brain oracle` runs the same harness with a stand-in that knows the

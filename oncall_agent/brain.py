@@ -13,12 +13,14 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Protocol
 
 from .catalog import ACTION_HELP, ACTIONS, ALLOWED, CATEGORIES, CATEGORY_HELP
 from .policy import Diagnosis
 from .tools import TOOLS
+from .tracing import span
 
 
 @dataclass
@@ -87,6 +89,7 @@ class GeminiBrain:
     """Gemini via LangChain. Reads GOOGLE_API_KEY (or GEMINI_API_KEY) from the environment."""
 
     def __init__(self, model: str | None = None, temperature: float = 0.0):
+        from langchain_core.callbacks import UsageMetadataCallbackHandler
         from langchain_google_genai import ChatGoogleGenerativeAI
         from pydantic import BaseModel, Field
 
@@ -94,7 +97,11 @@ class GeminiBrain:
         if not key:
             raise RuntimeError("Set GOOGLE_API_KEY (or GEMINI_API_KEY) to use GeminiBrain.")
         self.model_name = model or os.getenv("ONCALL_GEMINI_MODEL", "gemini-flash-latest")
-        self.llm = ChatGoogleGenerativeAI(model=self.model_name, temperature=temperature, google_api_key=key)
+        usage = UsageMetadataCallbackHandler()
+        self._usage = usage
+        self.seconds = 0.0  # time spent waiting for the model, over this brain's lifetime
+        self.llm = ChatGoogleGenerativeAI(model=self.model_name, temperature=temperature, google_api_key=key,
+                                          max_retries=2, callbacks=[usage])
 
         class DiagnosisOut(BaseModel):
             category: str = Field(description=f"One of: {', '.join(CATEGORIES)}")
@@ -104,6 +111,25 @@ class GeminiBrain:
 
         self._diag_llm = self.llm.with_structured_output(DiagnosisOut)
         self._tool_llm = self.llm.bind_tools([self._tool_schema(t) for t in TOOLS.values()])
+
+    def tokens(self) -> dict[str, int]:
+        """Input and output tokens so far, over this brain's lifetime."""
+        totals = {"input_tokens": 0, "output_tokens": 0}
+        for u in self._usage.usage_metadata.values():
+            for k in totals:
+                totals[k] += u.get(k, 0)
+        return totals
+
+    def _timed(self, llm, messages):
+        t0, before = time.perf_counter(), self.tokens()
+        with span(f"chat {self.model_name}", gen_ai__operation__name="chat", gen_ai__provider__name="gcp.gemini",
+                  gen_ai__request__model=self.model_name) as sp:
+            try:
+                return llm.invoke(messages)
+            finally:
+                self.seconds += time.perf_counter() - t0
+                for k, v in self.tokens().items():
+                    sp.set_attribute(f"gen_ai.usage.{k}", v - before[k])
 
     @staticmethod
     def _tool_schema(spec) -> dict[str, Any]:
@@ -120,7 +146,7 @@ class GeminiBrain:
     def choose_tools(self, summary):
         from langchain_core.messages import HumanMessage, SystemMessage
 
-        msg = self._tool_llm.invoke([
+        msg = self._timed(self._tool_llm, [
             SystemMessage(SYSTEM_PROMPT),
             HumanMessage(
                 "Incident summary:\n" + json.dumps(summary, indent=2)
@@ -134,8 +160,10 @@ class GeminiBrain:
         from langchain_core.messages import HumanMessage, SystemMessage
 
         req = f"\n\nOperator request: {operator_request}" if operator_request else ""
-        out = self._diag_llm.invoke([
+        out = self._timed(self._diag_llm, [
             SystemMessage(SYSTEM_PROMPT),
             HumanMessage(f"Incident summary:\n{json.dumps(summary, indent=2)}\n\nEvidence:\n{evidence}{req}"),
         ])
+        if out is None:
+            raise ValueError("the model returned no structured diagnosis")
         return Diagnosis(out.category, out.action, list(out.evidence_quotes), out.explanation)

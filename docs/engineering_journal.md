@@ -592,3 +592,20 @@ full run finishes.
 
 **Not done in this phase:** the full live eval, and the live Postgres
 backend has not been run against the Compose stack.
+
+### Tracing and a safer eval runner (2026-12-22)
+
+**Why the full eval never finished:** the free quota for Gemini Flash is
+reported as about 20 requests a day, and one run needs 56. The runner also
+wrote its results only at the end, so an interrupted run lost everything. It
+now saves after each case and defaults the documentation to Flash-Lite.
+
+**Tracing:** OpenTelemetry spans for each step, tool and model call.
+OpenTelemetry records the full exception message by default, which would copy
+API error text into the trace, so only the error's type is kept. LangGraph
+stops for an approval by raising an exception; a naive tracer would report
+every healthy approval stop as a failure, so that case is handled and tested.
+
+**Rehearsal:** the whole run was tried against a local fake Gemini server,
+including a 503 in the middle. Those results were deleted: they say nothing
+about a model.

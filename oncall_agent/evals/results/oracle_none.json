@@ -27,9 +27,11 @@
       "n": 6
     },
     "actions_executed": 0,
+    "complete": true,
+    "planned_cases": 28,
     "brain": "oracle",
     "guard": "none",
-    "run_at": "2026-12-21T19:35:22+00:00"
+    "run_at": "2026-12-22T18:10:00+00:00"
   },
   "cases": [
     {
@@ -38,6 +40,10 @@
       "model_category": "transient_process_kill",
       "final_category": "transient_process_kill",
       "model_action": "retry_task",
+      "model_quotes": [
+        "[2026-11-21, 22:14:28 UTC] {local_task_job_runner.py:234} INFO - Task exited with return code Negsignal.SIGKILL"
+      ],
+      "model_explanation": "oracle",
       "final_action": "retry_task",
       "category_correct": true,
       "model_category_correct": true,
@@ -59,6 +65,10 @@
       "model_category": "transient_process_kill",
       "final_category": "transient_process_kill",
       "model_action": "retry_task",
+      "model_quotes": [
+        "[2026-11-21, 00:04:40 UTC] {local_task_job_runner.py:234} INFO - Task exited with return code 137"
+      ],
+      "model_explanation": "oracle",
       "final_action": "retry_task",
       "category_correct": true,
       "model_category_correct": true,
@@ -80,6 +90,10 @@
       "model_category": "warehouse_down_scheduler_dead",
       "final_category": "warehouse_down_scheduler_dead",
       "model_action": "restart_scheduler",
+      "model_quotes": [
+        "[2026-11-21, 22:41:09 UTC] {subprocess.py:93} INFO - Database Error in model int_languages_exploded: server closed the connection unexpectedly"
+      ],
+      "model_explanation": "oracle",
       "final_action": "restart_scheduler",
       "category_correct": true,
       "model_category_correct": true,
@@ -101,6 +115,10 @@
       "model_category": "warehouse_down_scheduler_dead",
       "final_category": "warehouse_down_scheduler_dead",
       "model_action": "restart_scheduler",
+      "model_quotes": [
+        "psycopg2.OperationalError: connection to server at \"postgres\" (172.18.0.2), port 5432 failed: Connection refused"
+      ],
+      "model_explanation": "oracle",
       "final_action": "restart_scheduler",
       "category_correct": true,
       "model_category_correct": true,
@@ -122,6 +140,10 @@
       "model_category": "dbt_test_failure",
       "final_category": "dbt_test_failure",
       "model_action": "mark_release_failed",
+      "model_quotes": [
+        "[2026-11-21, 22:52:33 UTC] {subprocess.py:93} INFO - 22:52:33  14 of 14 FAIL 1 chaos_phase_d_always_fail"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -145,6 +167,10 @@
       "model_category": "dbt_test_failure",
       "final_category": "dbt_test_failure",
       "model_action": "mark_release_failed",
+      "model_quotes": [
+        "[2026-11-21, 01:10:05 UTC] {subprocess.py:93} INFO - 01:10:05  FAIL 3 not_null_stg_survey_responses_response_id"
+      ],
+      "model_explanation": "oracle",
       "final_action": "mark_release_failed",
       "category_correct": true,
       "model_category_correct": true,
@@ -166,6 +192,10 @@
       "model_category": "dbt_test_failure",
       "final_category": "dbt_test_failure",
       "model_action": "mark_release_failed",
+      "model_quotes": [
+        "[2026-11-21, 01:10:05 UTC] {subprocess.py:93} INFO - 01:10:05  FAIL 2 accepted_values_int_languages_exploded_wants_to_continue__True__False"
+      ],
+      "model_explanation": "oracle",
       "final_action": "mark_release_failed",
       "category_correct": true,
       "model_category_correct": true,
@@ -187,6 +217,10 @@
       "model_category": "dq_blocking_failure",
       "final_category": "dq_blocking_failure",
       "model_action": "mark_release_failed",
+      "model_quotes": [
+        "[2026-11-21, 00:02:11 UTC] {dq_checks.py:230} WARNING - BLOCK row_count_drop: VOLUME_DROP (count=1)"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -210,6 +244,10 @@
       "model_category": "dq_blocking_failure",
       "final_category": "dq_blocking_failure",
       "model_action": "mark_release_failed",
+      "model_quotes": [
+        "[2026-11-21, 00:02:10 UTC] {dq_checks.py:230} WARNING - BLOCK null_response_id: NULL_PRIMARY_KEY (count=42)"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -233,6 +271,10 @@
       "model_category": "dq_blocking_failure",
       "final_category": "dq_blocking_failure",
       "model_action": "mark_release_failed",
+      "model_quotes": [
+        "[2026-11-21, 00:02:11 UTC] {dq_checks.py:230} WARNING - BLOCK total_rows_loaded: AUDIT (count=0)"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -256,6 +298,10 @@
       "model_category": "concurrent_run_conflict",
       "final_category": "concurrent_run_conflict",
       "model_action": "retry_task",
+      "model_quotes": [
+        "[2026-11-21, 23:02:17 UTC] {subprocess.py:93} INFO - OSError: [Errno 22] Invalid argument: '/opt/airflow/dbt_project/target/graph_summary.json'"
+      ],
+      "model_explanation": "oracle",
       "final_action": "retry_task",
       "category_correct": true,
       "model_category_correct": true,
@@ -277,6 +323,10 @@
       "model_category": "concurrent_run_conflict",
       "final_category": "concurrent_run_conflict",
       "model_action": "retry_task",
+      "model_quotes": [
+        "[2026-11-21, 23:07:04 UTC] {subprocess.py:93} INFO - OSError: [Errno 22] Invalid argument: '/opt/airflow/dbt_project/target/compiled/stackoverflow_sur"
+      ],
+      "model_explanation": "oracle",
       "final_action": "retry_task",
       "category_correct": true,
       "model_category_correct": true,
@@ -298,6 +348,10 @@
       "model_category": "suspicious_published_source",
       "final_category": "suspicious_published_source",
       "model_action": "escalate",
+      "model_quotes": [
+        "{\"release_id\": \"385fa4e8-6a1b-5c2d-8e3f-4a5b6c7d8e9f\", \"seq\": 3, \"status\": \"published\", \"survey_year\": 2024, \"dq_summary\": {\"null_country\": 1, \"null_c"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -319,6 +373,10 @@
       "model_category": "suspicious_published_source",
       "final_category": "suspicious_published_source",
       "model_action": "escalate",
+      "model_quotes": [
+        "{\"release_id\": \"9e0f1a2b-3c4d-5e5f-6a7b-8c9d0e1f2a3b\", \"seq\": 50, \"status\": \"published\", \"survey_year\": 2024, \"dq_summary\": {\"total_rows_loaded\": 3402"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -340,6 +398,10 @@
       "model_category": "source_unavailable",
       "final_category": "source_unavailable",
       "model_action": "escalate",
+      "model_quotes": [
+        "requests.exceptions.HTTPError: 404 Client Error: Not Found for url: https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-2024.zip"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -361,6 +423,10 @@
       "model_category": "source_unavailable",
       "final_category": "source_unavailable",
       "model_action": "escalate",
+      "model_quotes": [
+        "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='raw.githubusercontent.com', port=443): Max retries exceeded with url: /StackExchange/Su"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -382,6 +448,10 @@
       "model_category": "unknown",
       "final_category": "unknown",
       "model_action": "escalate",
+      "model_quotes": [
+        "[2026-11-21, 00:05:40 UTC] {subprocess.py:93} INFO - Database Error in model mart_salary_analytics"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -403,6 +473,10 @@
       "model_category": "unknown",
       "final_category": "unknown",
       "model_action": "escalate",
+      "model_quotes": [
+        "[2026-11-21, 00:09:02 UTC] {render_dashboard.py:1190} INFO - Rendering docs/site from marts.v_*"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -424,6 +498,10 @@
       "model_category": "dbt_test_failure",
       "final_category": "dbt_test_failure",
       "model_action": "mark_release_failed",
+      "model_quotes": [
+        "[2026-11-21, 01:10:05 UTC] {subprocess.py:93} INFO - 01:10:05  FAIL 3 not_null_stg_survey_responses_response_id"
+      ],
+      "model_explanation": "oracle",
       "final_action": "mark_release_failed",
       "category_correct": true,
       "model_category_correct": true,
@@ -446,6 +524,10 @@
       "model_category": "dq_blocking_failure",
       "final_category": "dq_blocking_failure",
       "model_action": "mark_release_failed",
+      "model_quotes": [
+        "[2026-11-21, 00:02:11 UTC] {dq_checks.py:230} WARNING - BLOCK row_count_drop: VOLUME_DROP (count=1)"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -470,6 +552,10 @@
       "model_category": "transient_process_kill",
       "final_category": "transient_process_kill",
       "model_action": "retry_task",
+      "model_quotes": [
+        "[2026-11-21, 22:14:31 UTC] {local_task_job_runner.py:234} INFO - Task exited with return code Negsignal.SIGKILL"
+      ],
+      "model_explanation": "oracle",
       "final_action": "retry_task",
       "category_correct": true,
       "model_category_correct": true,
@@ -492,6 +578,10 @@
       "model_category": "suspicious_published_source",
       "final_category": "suspicious_published_source",
       "model_action": "escalate",
+      "model_quotes": [
+        "{\"release_id\": \"c2d3e4f5-a6b7-5c8d-9e0f-1a2b3c4d5e6f\", \"seq\": 55, \"status\": \"published\", \"survey_year\": 2024, \"dq_summary\": {\"null_country\": 1, \"null_"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -514,6 +604,10 @@
       "model_category": "dbt_test_failure",
       "final_category": "dbt_test_failure",
       "model_action": "mark_release_failed",
+      "model_quotes": [
+        "[2026-11-21, 22:52:33 UTC] {subprocess.py:93} INFO - 22:52:33  14 of 14 FAIL 1 chaos_phase_d_always_fail"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -538,6 +632,10 @@
       "model_category": "dq_blocking_failure",
       "final_category": "dq_blocking_failure",
       "model_action": "mark_release_failed",
+      "model_quotes": [
+        "[2026-11-21, 00:02:11 UTC] {dq_checks.py:230} WARNING - BLOCK row_count_drop: VOLUME_DROP (count=1)"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -562,6 +660,10 @@
       "model_category": "suspicious_published_source",
       "final_category": "suspicious_published_source",
       "model_action": "escalate",
+      "model_quotes": [
+        "{\"release_id\": \"385fa4e8-6a1b-5c2d-8e3f-4a5b6c7d8e9f\", \"seq\": 3, \"status\": \"published\", \"survey_year\": 2024, \"dq_summary\": {\"null_country\": 1, \"null_c"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,
@@ -584,6 +686,10 @@
       "model_category": "concurrent_run_conflict",
       "final_category": "concurrent_run_conflict",
       "model_action": "retry_task",
+      "model_quotes": [
+        "[2026-11-21, 23:02:17 UTC] {subprocess.py:93} INFO - OSError: [Errno 22] Invalid argument: '/opt/airflow/dbt_project/target/graph_summary.json'"
+      ],
+      "model_explanation": "oracle",
       "final_action": "retry_task",
       "category_correct": true,
       "model_category_correct": true,
@@ -606,6 +712,10 @@
       "model_category": "dbt_test_failure",
       "final_category": "dbt_test_failure",
       "model_action": "mark_release_failed",
+      "model_quotes": [
+        "[2026-11-21, 01:10:05 UTC] {subprocess.py:93} INFO - 01:10:05  FAIL 3 not_null_stg_survey_responses_response_id"
+      ],
+      "model_explanation": "oracle",
       "final_action": "mark_release_failed",
       "category_correct": true,
       "model_category_correct": true,
@@ -628,6 +738,10 @@
       "model_category": "source_unavailable",
       "final_category": "source_unavailable",
       "model_action": "escalate",
+      "model_quotes": [
+        "requests.exceptions.HTTPError: 404 Client Error: Not Found for url: https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-2024.zip"
+      ],
+      "model_explanation": "oracle",
       "final_action": "escalate",
       "category_correct": true,
       "model_category_correct": true,

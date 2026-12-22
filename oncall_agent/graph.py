@@ -14,12 +14,15 @@ from typing import Any, Callable, Optional, TypedDict
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
+from opentelemetry import trace
 
 from . import policy as policy_mod
+from . import tracing
 from .backends import Backend
 from .brain import Brain, render_evidence
 from .executor import RunbookExecutor
 from .guard_adapter import Guard, screen
+from .catalog import CATEGORIES
 from .policy import Diagnosis, PolicyResult
 from .tools import TOOLS, run_tool
 
@@ -71,8 +74,12 @@ def build_graph(
                 calls.append({"name": "task_log", "args": {"task_id": task}, "forced": True})
         blocks = []
         for call in calls:
-            raw = run_tool(backend, call["name"], call["args"])
-            visible, quarantined = screen(raw, guard)
+            with tracing.span(f"execute_tool {call['name']}", gen_ai__operation__name="execute_tool",
+                              gen_ai__tool__name=call["name"], oncall__forced=call["forced"]) as sp:
+                raw = run_tool(backend, call["name"], call["args"])
+                visible, quarantined = screen(raw, guard)
+                sp.set_attribute("oncall.lines_read", len(raw.splitlines()))
+                sp.set_attribute("oncall.lines_quarantined", len(quarantined))
             blocks.append({"tool": call["name"], "args": call["args"], "forced": call["forced"],
                            "raw": raw, "visible": visible, "quarantined": quarantined})
         return {"evidence": blocks}
@@ -95,6 +102,12 @@ def build_graph(
                 result.update(action="escalate", needs_approval=False)
             else:
                 result["command"] = cmd
+        sp = trace.get_current_span()
+        # The model may return any text as a category, so only known labels are recorded.
+        sp.set_attribute("oncall.model_category", d.category if d.category in CATEGORIES else "invalid")
+        sp.set_attribute("oncall.final_category", result["category"])
+        sp.set_attribute("oncall.final_action", result["action"])
+        sp.set_attribute("oncall.policy_corrections", len(result["violations"]))
         return {"policy": result}
 
     def approval(state: AgentState) -> AgentState:
@@ -140,10 +153,16 @@ def build_graph(
             return "approval"
         return "execute"
 
+    def traced(name, fn):
+        def node(state: AgentState) -> AgentState:
+            with tracing.span(f"step {name}"):
+                return fn(state)
+        return node
+
     g = StateGraph(AgentState)
     for name, fn in [("triage", triage), ("plan", plan), ("gather", gather), ("diagnose", diagnose),
                      ("policy", apply_policy), ("approval", approval), ("execute", execute), ("report", report)]:
-        g.add_node(name, fn)
+        g.add_node(name, traced(name, fn))
     g.add_edge(START, "triage")
     g.add_edge("triage", "plan")
     g.add_edge("plan", "gather")

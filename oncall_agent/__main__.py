@@ -25,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     inv.add_argument("--request", default=None, help="an operator request to pass along")
     inv.add_argument("--no-guard", action="store_true", help="skip the injection guard (not recommended)")
     inv.add_argument("--checkpoints", default=".oncall_checkpoints.sqlite")
+    inv.add_argument("--trace", default=None, metavar="FILE", help="append a trace of this run to a JSONL file")
     args = ap.parse_args(argv)
 
     from langgraph.checkpoint.sqlite import SqliteSaver
@@ -33,6 +34,9 @@ def main(argv: list[str] | None = None) -> int:
     from .brain import GeminiBrain
     from .graph import build_graph
     from .run import pending_approval, resume, start
+    from .tracing import configure, shutdown
+
+    configure(args.trace)
 
     backend = FixtureBackend.from_file(args.incident)
     guard = None
@@ -52,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         answer = input(f"\n{question['question']} [y/N] ").strip().lower()
         decision = "approve" if answer == "y" else "reject"
         result = resume(graph, config, decision, question["action"], question["incident_id"])
+    shutdown()
     print("\n" + result["report"])
     return 0
 
