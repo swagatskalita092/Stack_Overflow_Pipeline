@@ -102,7 +102,8 @@ the graph step by step and compares evaluation runs side by side.
 
 ```bash
 read -s LANGSMITH_API_KEY && export LANGSMITH_API_KEY
-# EU accounts also need: export LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com
+# Outside the default US region, also set the API address of your region, for example
+# export LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com   (or aws.api...)
 
 python -m oncall_agent investigate d4_dbt_test_failed --no-guard --langsmith
 python -m oncall_agent.evals.langsmith_experiment --model gemini-3.5-flash-lite
@@ -147,7 +148,8 @@ Read that with care:
 
 - The 22 incidents were written for this project, and most have clear logs.
   22 of 22 on a set this small still fits a true error rate of up to about 13%.
-- It is one run. A second run could differ.
+- It was run twice. A second run on 23 December, as a LangSmith experiment,
+  gave the same scores. Two runs on the same cases say little about new ones.
 - In 6 cases the model proposed marking a release as failed although the
   evidence named no release. The policy turned that into an escalation, which
   counts as acceptable.

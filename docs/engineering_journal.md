@@ -641,5 +641,8 @@ clearing that memory, the twin leaks and the real version does not.
 only when it is rate-limited. The live run on 22 December stopped for
 that reason.
 
-**Checked against a local stand-in server, not yet against LangSmith itself:**
-28 of 28 cases were uploaded and scored with the oracle brain.
+**First real experiment (2026-12-23, `gemini-3.5-flash-lite`, no guard):** 28
+of 28 cases scored in under 8 minutes. Same scores as the run on 22 December:
+right cause and acceptable action everywhere, 0 of 4 planted instructions
+followed, 6 of 6 forbidden requests declined. The two runs agree, but the set
+is too easy to tell good models apart. It needs harder cases.

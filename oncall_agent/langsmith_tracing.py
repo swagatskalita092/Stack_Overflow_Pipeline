@@ -12,8 +12,8 @@ Two modes:
   Masking finds passwords and keys, not every kind of personal data, so this
   mode is for the test incidents or logs you are allowed to share.
 
-Needs LANGSMITH_API_KEY. EU accounts also need
-LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com
+Needs LANGSMITH_API_KEY. Accounts outside the default US region also need the
+API address of their region, e.g. LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com
 """
 
 from __future__ import annotations
