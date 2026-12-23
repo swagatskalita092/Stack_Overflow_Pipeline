@@ -96,16 +96,15 @@ before ingest, does the pipeline notice?
 **Hypothesis:** the existing data-quality checks (`run_dq_checks`) should
 catch an abnormally small or malformed load and block publication.
 
-**Fixture / experiment:** `scripts/chaos/` injection 1: truncate a real
-source CSV partway through and run it through the full pipeline, ingest, DQ,
-dbt run/test, publish, against the live Docker Compose stack.
+**Fixture / experiment:** `scripts/chaos/` injection 1: cut the small fixture
+file in the middle of its last row and run it through the full pipeline,
+ingest, DQ, dbt run/test, publish, against the live Docker Compose stack.
 
-**Observed result:** it was **not** caught. `pandas` loaded the truncated
-file without error (a partial but well-formed CSV parses fine), the existing
+**Observed result:** it was **not** caught. `pandas` filled the missing fields
+of the cut row with NaN, so the row count stayed the same. The existing
 `null_country` check is log-only, and `total_rows_loaded` only blocked
-publication if the row count was exactly zero. A file cut down to a
-fraction of its real size sailed through every existing check and was
-published as a valid release.
+publication if the row count was exactly zero. The file was published as a
+valid release.
 
 **Decision:** add a new DQ check, `row_count_drop`, that blocks publication
 if the new raw row count falls more than 50% below the last published
@@ -122,8 +121,20 @@ Independently re-run against real Postgres in this session, both passed.
 
 **Remaining limitation:** the threshold is a heuristic, not a guarantee.
 A source file truncated to exactly 51% of its previous size would still slip
-through. This is stated as a known limitation rather than presented as a
-hard correctness boundary.
+through.
+
+**Correction, 23 December 2026: the fix above did not fix the failure above.**
+`row_count_drop` catches a file that lost most of its rows. The file from
+injection 1 lost half of one row and would have been published again. An
+earlier version of this section hid that by describing the file as "cut down
+to a fraction of its real size", which was not the experiment. Ingest now
+refuses any file with a short row, an open quote or no final line break
+(`_check_rows_complete`). The test starts from the exact file of injection 1,
+and its broken twin shows pandas loading it with the full row count. Checked on
+the real 2023 and 2024 files too. A file cut exactly between two rows still
+loads.
+
+**Lesson:** replay the original failure against the fix.
 
 ---
 

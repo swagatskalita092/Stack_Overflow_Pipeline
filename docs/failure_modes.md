@@ -67,13 +67,18 @@ runs. Injection 3 did not add extra rows, drop a cell, or leave a null
 
 ## Gaps (not silently fixed)
 
-1. **A last-row-only truncate still has the same row count.** pandas
-   loaded the cut line; `null_country` stayed log-only. Follow-up:
-   `row_count_drop` now blocks when the load is under 50% of the last
-   published `total_rows_loaded` (`docs/data_quality_policy.md`). That
-   would **not** have stopped injection 1's exact cut (still 13 rows).
-   It does stop a truncated file that loses most rows
-   (`tests/test_dq_row_count_drop.py`).
+1. **A cut-off last row kept the same row count. Closed on 23 December 2026.**
+   pandas filled the missing fields with NaN, so injection 1's file had as many
+   rows as the complete one. The first follow-up, `row_count_drop`, blocks a
+   load under 50% of the last published `total_rows_loaded`
+   (`docs/data_quality_policy.md`). It would **not** have stopped injection
+   1's exact file. Ingest now checks every row before pandas reads the file
+   (`_check_rows_complete`) and refuses that file, with or without the ZIP
+   (`tests/test_ingest_truncated_file.py`). Both real files still pass: 89,184
+   rows for 2023 and 65,437 for 2024, about one second each.
+   **Still open:** a file cut exactly between two rows is a valid, shorter CSV.
+   It is only stopped if more than half of the rows are gone. Injection 1 was
+   re-checked with this file at the ingest step, not as a full Airflow run.
 
 2. **Raw truncate-and-reload is still one table, one transaction.**
    SIGKILL during the sleep-after-TRUNCATE rolled back (good). Two

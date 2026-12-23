@@ -15,6 +15,7 @@ loads the year this pipeline started on.
 """
 
 import argparse
+import csv
 import io
 import logging
 import os
@@ -135,16 +136,56 @@ def _download_source(survey_year: int) -> bytes:
     return resp.content
 
 
+def _check_rows_complete(stream) -> None:
+    """Raise if the CSV is cut off, before pandas can hide it.
+
+    pandas fills the missing fields of a short row with NaN and carries on, so a
+    file cut inside its last row loads with the same row count and passes every
+    later check (Phase D injection 1 was published that way). Here every row must
+    have as many fields as the header, a quoted field must be closed, and the
+    file must end with a line break, as both official files do.
+
+    Not covered: a file cut exactly between two rows is a valid, shorter CSV.
+    The row_count_drop check only sees that if more than half the rows are gone.
+    """
+    ended = {"newline": False}
+
+    def lines():
+        for line in stream:
+            ended["newline"] = line.endswith(("\n", "\r"))
+            yield line
+
+    reader = csv.reader(lines(), strict=True)
+    width = len(next(reader, []))
+    try:
+        for row in reader:
+            if row and len(row) != width:
+                raise ValueError(
+                    f"survey file is incomplete or damaged: the row ending at line {reader.line_num} "
+                    f"has {len(row)} fields, expected {width}")
+    except csv.Error as exc:
+        raise ValueError(f"survey file is incomplete or damaged near line {reader.line_num}: {exc}") from exc
+    if not ended["newline"]:
+        raise ValueError("survey file is incomplete: it does not end with a line break")
+
+
+def _read_csv(open_stream) -> pd.DataFrame:
+    """Check the whole file first, then parse it."""
+    with open_stream() as raw, io.TextIOWrapper(raw, encoding="utf-8-sig", newline="") as text:
+        _check_rows_complete(text)
+    with open_stream() as raw:
+        return pd.read_csv(raw, low_memory=False)
+
+
 def _frame_from_download(blob: bytes) -> pd.DataFrame:
     """ZIP (legacy CDN) or bare CSV (current GitHub archive)."""
     if blob[:2] == b"PK":
         logger.info("Extracting survey_results_public.csv from ZIP")
         with zipfile.ZipFile(io.BytesIO(blob), "r") as zf:
-            with zf.open("survey_results_public.csv") as f:
-                df = pd.read_csv(f, low_memory=False)
+            df = _read_csv(lambda: zf.open("survey_results_public.csv"))
     else:
         logger.info("Parsing downloaded CSV (not a ZIP)")
-        df = pd.read_csv(io.BytesIO(blob), low_memory=False)
+        df = _read_csv(lambda: io.BytesIO(blob))
     logger.info("Read %d rows, %d columns", len(df), len(df.columns))
     return df
 

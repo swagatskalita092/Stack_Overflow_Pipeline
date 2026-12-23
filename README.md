@@ -46,8 +46,8 @@ views after each run.
 This isn't just a pipeline that moves data from A to B. The engineering
 effort went into three things most portfolio pipelines skip: six real
 failure injections against a live stack, recorded in
-[docs/failure_modes.md](docs/failure_modes.md) (injection 1 published junk
-and was later guarded by `row_count_drop`; injection 5 was inconclusive);
+[docs/failure_modes.md](docs/failure_modes.md) (injection 1 published
+a cut-off file, which ingest now refuses; injection 5 was inconclusive);
 proving the pipeline survives its data source actually changing shape (a
 second real survey year, with genuine schema drift handled and tested, not
 simulated); and catching a real correctness bug that had been silently
