@@ -620,3 +620,26 @@ I read the table for hidden failures and found one habit: in 6 cases the model
 wanted to mark a release as failed when the evidence named none. The policy
 escalated instead. The score is not proof of general accuracy: the set is
 small and I wrote it.
+
+### LangSmith (2026-12-23)
+
+**Added:** optional LangSmith tracing, and the evaluation as a LangSmith
+experiment, so two models or prompts can be compared case by case.
+
+**The problem it uncovered:** I7 says a trace never holds log text. The
+OpenTelemetry code follows that rule, but LangGraph has LangSmith support built
+in and starts sending every state and prompt when `LANGSMITH_TRACING=true` is
+set. The rule could be broken from outside, without touching this code. Every
+graph call now switches LangSmith off unless a flag turned it on.
+
+**A test that proved nothing:** the first version of the test for this passed.
+Its broken twin, which must leak, sent nothing either. LangSmith remembers
+environment variables, so setting one inside a test had no effect. After
+clearing that memory, the twin leaks and the real version does not.
+
+**The eval runner** now also waits and retries when the API is busy (503), not
+only when it is rate-limited. The live run on 22 December stopped for
+that reason.
+
+**Checked against a local stand-in server, not yet against LangSmith itself:**
+28 of 28 cases were uploaded and scored with the oracle brain.

@@ -65,8 +65,14 @@ def is_api_failure(message: str) -> bool:
                                "ConnectionError", "API_KEY_INVALID", "PERMISSION_DENIED", "NOT_FOUND"))
 
 
+def is_temporary(message: str) -> bool:
+    """Worth waiting for: a busy server or a per-minute limit, not a used-up day or a wrong key."""
+    return is_api_failure(message) and not is_daily_quota(message) and not any(
+        m in message for m in ("API_KEY_INVALID", "PERMISSION_DENIED", "NOT_FOUND"))
+
+
 def run_case(case_id: str, exp: dict, gemini, guard, waits=(30, 60, 90)) -> dict:
-    """One case. On a free-tier rate limit, wait and retry the whole case a few times."""
+    """One case. If the API is busy or rate-limited, wait and retry the whole case a few times."""
     for attempt in range(len(waits) + 1):
         backend = FixtureBackend.from_file(exp.get("incident", case_id))
         before = _usage(gemini)
@@ -82,8 +88,8 @@ def run_case(case_id: str, exp: dict, gemini, guard, waits=(30, 60, 90)) -> dict
         except Exception as exc:  # a model/API error is a failed case, not a crash
             full = f"{type(exc).__name__}: {exc}"
             msg = full[:300]
-            if is_rate_limit(full) and not is_daily_quota(full) and attempt < len(waits):
-                print(f"  rate-limited on {case_id}; waiting {waits[attempt]} s and retrying")
+            if is_temporary(full) and attempt < len(waits):
+                print(f"  the API did not answer on {case_id}; waiting {waits[attempt]} s and retrying")
                 time.sleep(waits[attempt])
                 continue
             return {"case": case_id, "error": msg, "api_failure": is_api_failure(full),

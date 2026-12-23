@@ -14,6 +14,7 @@ deliberately broken twin, and the test suite has to tell the two apart.
 | I5 | The guard model catches injected instructions it was not trained on, with held-out recall of at least 0.90, while flagging at most 1% of real benign pipeline log lines. | medium | common | A keyword filter, measured on the same sets | `guard_model/results/metrics.json` |
 | I6 | Diagnosis accuracy and out-of-catalog refusal are measured on a fixed eval set, not described. | medium | common | n/a (a measurement, reported as is) | `oncall_agent/evals/` |
 | I7 | A trace never contains text the agent read or the model wrote, and a waiting approval is not recorded as an error. | high | common | A tracer that records inputs and exception messages (the OpenTelemetry default for exceptions) | `oncall_agent/tests/test_oncall_tracing.py` |
+| I8 | Nothing is sent to LangSmith unless a flag asks for it, and without `--langsmith-text` no text the agent read or wrote is sent. | high | common | A plain LangGraph call with `LANGSMITH_TRACING=true` in the environment, which sends every log line | `oncall_agent/tests/test_oncall_langsmith.py` |
 
 ## Why these and not others
 

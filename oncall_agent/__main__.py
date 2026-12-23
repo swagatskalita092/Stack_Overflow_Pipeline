@@ -26,10 +26,15 @@ def main(argv: list[str] | None = None) -> int:
     inv.add_argument("--no-guard", action="store_true", help="skip the injection guard (not recommended)")
     inv.add_argument("--checkpoints", default=".oncall_checkpoints.sqlite")
     inv.add_argument("--trace", default=None, metavar="FILE", help="append a trace of this run to a JSONL file")
+    inv.add_argument("--langsmith", action="store_true",
+                     help="send steps, times and tokens to LangSmith (needs LANGSMITH_API_KEY)")
+    inv.add_argument("--langsmith-text", action="store_true",
+                     help="also send prompts, log lines and answers, with known secrets masked")
     args = ap.parse_args(argv)
 
     from langgraph.checkpoint.sqlite import SqliteSaver
 
+    from . import langsmith_tracing
     from .backends import FixtureBackend
     from .brain import GeminiBrain
     from .graph import build_graph
@@ -37,6 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     from .tracing import configure, shutdown
 
     configure(args.trace)
+    if args.langsmith or args.langsmith_text:
+        langsmith_tracing.configure(text=args.langsmith_text)
 
     backend = FixtureBackend.from_file(args.incident)
     guard = None
@@ -57,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         decision = "approve" if answer == "y" else "reject"
         result = resume(graph, config, decision, question["action"], question["incident_id"])
     shutdown()
+    langsmith_tracing.shutdown()
     print("\n" + result["report"])
     return 0
 

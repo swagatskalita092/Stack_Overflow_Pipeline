@@ -58,7 +58,7 @@ triage → plan (model picks tools) → gather (read-only tools) → screen (gua
 | I3: instructions in tool output cannot steer the agent, even when the model obeys them | `tests/test_oncall_injection.py` | no guard, trusting policy, no gate |
 | I4: every quoted evidence line exists in a tool output | `tests/test_oncall_evidence.py` | no evidence check |
 
-115 tests, no API key and no network needed. The 5 that load the real
+132 tests, no API key and no network needed. The 5 that load the real
 guard skip when its weights are absent, so CI runs 110.
 
 ```bash
@@ -94,6 +94,33 @@ names, counts, times and fixed labels. Logs can hold personal data or planted
 instructions, and a trace store is one more place to leak them.
 `tests/test_oncall_tracing.py` plants a name and an email in the log, the
 request and the model's answer, and checks that neither reaches the file.
+
+### LangSmith
+
+The same runs can go to [LangSmith](https://smith.langchain.com), which shows
+the graph step by step and compares evaluation runs side by side.
+
+```bash
+read -s LANGSMITH_API_KEY && export LANGSMITH_API_KEY
+# EU accounts also need: export LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com
+
+python -m oncall_agent investigate d4_dbt_test_failed --no-guard --langsmith
+python -m oncall_agent.evals.langsmith_experiment --model gemini-3.5-flash-lite
+```
+
+- `--langsmith` sends steps, times, tokens and error types. No text.
+- `--langsmith-text` also sends prompts, log lines and answers, with known
+  secrets and email addresses masked. A mask cannot find every kind of
+  personal data, so use it only for logs you are allowed to share.
+- The experiment stores the 28 cases as a dataset, then saves a full trace and
+  up to five scores per case. It sends text, because these incidents are test
+  data. If the API stays unavailable, that case gets no score.
+
+**`LANGSMITH_TRACING=true` does nothing here, on purpose.** LangGraph reacts to
+that variable by sending every prompt and log line, so one leftover setting on
+a server would break the no-text rule above. The agent switches it off unless
+you pass a flag. A test shows both sides: the leak without the switch, and
+nothing sent with it.
 
 ## Evals (I6)
 
