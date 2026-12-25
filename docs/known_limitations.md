@@ -86,14 +86,22 @@ results page therefore does not chart `pct_see_ai_as_threat`. Showing a real
 rate needs a mart change that removes `ai_threat` from the grain. The mart
 itself is unchanged.
 
-## The on-call agent's live accuracy is not measured yet
+## The on-call agent was tested on saved incidents only
 
-The Phase G agent's safety properties are proven by tests that need no
-model (`oncall_agent/tests/`). Its accuracy with a real model is not: the
-first live Gemini run stopped at case 7 of 28 on the free tier's rate
-limit, so only a partial result exists. The incidents are recorded
-snapshots, five of them reconstructed from the Phase D runs; the agent has
-not been run against the live Compose stack, and approved actions become
-operator commands rather than being executed. The guard model hides about
-1 in 10 clean evidence lines on those incidents. Details:
-`oncall_agent/README.md`, `guard_model/README.md`.
+The agent's safety rules are proven by tests that need no model
+(`oncall_agent/tests/`). With live Gemini (22 December 2026,
+`gemini-3.5-flash-lite`, without the fine-tuned guard) the root cause was
+right in 22 of 22 test incidents and the follow-up was acceptable in 28 of
+28 cases. A second run the next day gave the same scores.
+
+What that does not show:
+
+- The incidents were written for this project, five of them rebuilt from the
+  Phase D runs. 22 of 22 on a set this small still fits a true error rate of
+  up to about 13%.
+- The agent has never handled a failure on the running Compose stack.
+- Approved actions become commands for a person. The agent does not run them.
+- The guard model was off in both runs. It hides about 1 in 10 clean evidence
+  lines on these incidents, and with it the harness check drops to 20 of 22.
+
+Details: `oncall_agent/README.md`, `guard_model/README.md`.
